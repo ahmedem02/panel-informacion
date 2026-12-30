@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pantalla de Mandy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{touch-action:manipulation;-webkit-text-size-adjust:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;transition:background 1.5s ease,color 1.5s ease;position:relative}
+body.dia{background:linear-gradient(135deg,#E0F7FA 0%,#A5E8E0 32%,#2BB3A3 70%,#0B5563 118%);color:#04303A}
+body.tarde{background:linear-gradient(135deg,#0E3A45 0%,#0B2A3A 42%,#071A2E 78%,#040D1C 108%);color:#EAF6F6}
+body.noche{background:linear-gradient(135deg,#0B1026 0%,#1E1B4B 40%,#3B0764 78%,#090014 108%);color:#F5F0FF}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;transition:background 1.5s ease}
+#orb1{width:44vw;height:44vw;top:-18vw;left:-10vw}
+#orb2{width:36vw;height:36vw;bottom:-16vw;right:-6vw}
+body.dia #orb1{background:#ECFDF5}body.dia #orb2{background:#0F766E}
+body.tarde #orb1{background:#14666B}body.tarde #orb2{background:#8A6D1F}
+body.noche #orb1{background:#4C1D95}body.noche #orb2{background:#86198F}
+#app{position:relative;height:100%;display:flex;flex-direction:column;padding:2.6vh 2.8vw;gap:2.2vh;transition:transform 2.5s ease-in-out;will-change:transform;z-index:1}
+/* RezOS */
+#prayers{display:flex;gap:1vw}
+.prayer{flex:1;border-radius:22px;padding:1.5vh .6vw 1.3vh;text-align:center;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.12);transition:all .6s ease}
+body.dia .prayer{background:rgba(255,255,255,.42)}
+body.tarde .prayer{background:rgba(16,58,72,.55);border-color:rgba(140,220,215,.35)}
+body.noche .prayer{background:rgba(45,1,64,.5);border-color:rgba(216,130,220,.35)}
+.prayer .n{font-size:1.35vw;text-transform:uppercase;letter-spacing:.22em;opacity:.72;font-weight:700}
+.prayer .t{font-size:2.55vw;font-weight:800;letter-spacing:-.01em;margin-top:.2vh}
+.prayer .dot{width:.55vw;height:.55vw;border-radius:50%;margin:.7vh auto 0;background:currentColor;opacity:.25}
+body.dia .prayer.next{background:linear-gradient(160deg,#0E7D68,#084C3F);color:#E8FFF5;border-color:rgba(255,255,255,.5);transform:translateY(-.6vh);box-shadow:0 14px 32px rgba(8,76,63,.4)}
+body.tarde .prayer.next{background:linear-gradient(160deg,#C9A227,#8A6D1F);color:#1A1405;border-color:rgba(255,240,200,.7);transform:translateY(-.6vh);box-shadow:0 14px 34px rgba(201,162,39,.45)}
+body.noche .prayer.next{background:linear-gradient(160deg,#A21CAF,#4C1D95);color:#fff;border-color:rgba(255,255,255,.45);transform:translateY(-.6vh);box-shadow:0 14px 34px rgba(134,25,143,.55)}
+.prayer.next .dot{opacity:1;background:#FFD97A;box-shadow:0 0 12px #FFD97A}
+/* Principal */
+#main{flex:1;display:flex;gap:2.6vw;min-height:0}
+#left{flex:1.65;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#wxrow{display:flex;align-items:center;gap:1vw;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:baseline;gap:.7vw;padding:1vh 1.4vw;border-radius:999px;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+body.dia .chip{background:rgba(255,255,255,.45)}
+body.tarde .chip{background:rgba(16,58,72,.55);border-color:rgba(140,220,215,.35)}
+body.noche .chip{background:rgba(45,1,64,.5);border-color:rgba(216,130,220,.35)}
+#wxtemp{font-size:3.4vw;font-weight:800;line-height:1}
+#wx{align-items:center}#wxdesc{font-size:1.7vw;font-weight:700;line-height:1;transform:translateY(-.14em)}
+#wxmm{font-size:1.4vw;opacity:.72;font-weight:600;line-height:1;transform:translateY(-.14em)}
+#date{font-size:1.7vw;font-weight:700;text-transform:capitalize}
+#clock{font-size:16.5vw;font-weight:800;line-height:.98;letter-spacing:-.035em;white-space:nowrap;display:flex;align-items:baseline;gap:1.2vw}
+#clock-main{background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 10px 28px rgba(0,0,0,.25));background-size:230% 100%;animation:shine 7s ease-in-out infinite alternate}
+body.dia #clock-main{background-image:linear-gradient(120deg,#04303A 5%,#0B7A6E 40%,#C9A227 70%,#04303A 100%)}
+body.tarde #clock-main{background-image:linear-gradient(120deg,#FFFFFF 5%,#BFE8E2 35%,#E3B93E 65%,#FFF3C4 85%,#FFFFFF 100%)}
+body.noche #clock-main{background-image:linear-gradient(120deg,#FFFFFF 5%,#D8B4FE 40%,#E3B93E 70%,#FFFFFF 100%)}
+#clock-sec{font-size:4.2vw;font-weight:800;letter-spacing:0;background-clip:text;-webkit-background-clip:text;color:transparent;background-size:230% 100%;animation:shine 7s ease-in-out infinite alternate}
+body.dia #clock-sec{background-image:linear-gradient(120deg,#0B7A6E 10%,#C9A227 55%,#0B7A6E 100%)}
+body.tarde #clock-sec{background-image:linear-gradient(120deg,#BFE8E2 5%,#E3B93E 50%,#FFF3C4 80%,#E3B93E 100%)}
+body.noche #clock-sec{background-image:linear-gradient(120deg,#D8B4FE 5%,#E3B93E 55%,#D8B4FE 100%)}
+#greetrow{display:flex;align-items:center;gap:1.2vw;flex-wrap:wrap}
+#greet{font-size:2.7vw;font-weight:700;opacity:.92}
+#countdown{font-size:1.6vw;font-weight:800;padding:.9vh 1.5vw;border-radius:999px;letter-spacing:.02em}
+body.dia #countdown{background:#084C3F;color:#E8FFF5}
+body.tarde #countdown{background:#C9A227;color:#1A1405}
+body.noche #countdown{background:#86198F;color:#fff;box-shadow:0 8px 24px rgba(134,25,143,.5)}
+#msg{margin-top:2.4vh;font-size:1.95vw;font-weight:600;line-height:1.45;border-radius:22px;padding:2vh 1.6vw;display:none;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 28px rgba(0,0,0,.14);border-left:.55vw solid #FFD97A}
+body.dia #msg{background:rgba(255,255,255,.55)}
+body.tarde #msg{background:rgba(16,58,72,.6);border-color:rgba(140,220,215,.4);border-left-color:#C9A227}
+body.noche #msg{background:rgba(45,1,64,.6);border-color:rgba(216,130,220,.4);border-left-color:#FFD97A}
+/* Derecha */
+#right{flex:1;display:flex;flex-direction:column;gap:2vh;min-width:0}
+.card{border-radius:28px;padding:2.3vh 1.7vw;backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.42);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+body.dia .card{background:rgba(255,255,255,.42)}
+body.tarde .card{background:rgba(10,42,56,.58);border-color:rgba(140,220,215,.32)}
+body.noche .card{background:rgba(10,4,40,.55);border-color:rgba(216,130,220,.32)}
+.card h2{font-size:1.35vw;text-transform:uppercase;letter-spacing:.24em;opacity:.68;margin-bottom:1.2vh;font-weight:800;display:flex;align-items:center;gap:.7vw}
+.card h2::after{content:"";flex:1;height:1px;background:currentColor;opacity:.22}
+#dua-ar{font-family:'Amiri Quran','Amiri',serif;font-size:3.1vw;line-height:1.9;text-align:right;font-weight:400;transition:opacity .45s ease}
+#dua-es{font-size:1.75vw;line-height:1.45;margin-top:1.1vh;opacity:.92;transition:opacity .45s ease}
+#calendar ul,#reminders ul{list-style:none}
+#calendar li,#reminders li{font-size:1.95vw;font-weight:650;padding:.85vh 0;border-bottom:1px solid rgba(128,128,128,.22);display:flex;justify-content:space-between;align-items:baseline;gap:1vw}
+#calendar li:last-child,#reminders li:last-child{border-bottom:0}
+#calendar li .when{opacity:.75;font-weight:800;white-space:nowrap;font-size:1.6vw}
+#calendar .empty,#reminders .empty{opacity:.6;font-weight:550}
+#reminders{flex:1;overflow:hidden}
+#reminders li button{background:none;border:0;color:inherit;opacity:.5;font-size:1.9vw;cursor:pointer}
+/* Adhan */
+#adhan{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vh 8vw;z-index:10}
+body.dia #adhan{background:linear-gradient(160deg,#0E7D68,#05352b);color:#E8FFF5}
+body.tarde #adhan{background:linear-gradient(160deg,#0E3A45,#040D1C);color:#EAF6F6}
+body.noche #adhan{background:linear-gradient(160deg,#3B0764,#05000F);color:#F5F0FF}
+#adhan.show{display:flex}
+#adhan .pname{font-size:2.2vw;text-transform:uppercase;letter-spacing:.35em;opacity:.85;font-weight:800}
+#adhan .ar{font-size:4.2vw;line-height:1.7;font-weight:700;margin:3vh 0}
+#adhan .tr{font-size:2vw;font-style:italic;opacity:.85;line-height:1.5}
+#adhan .es{font-size:2vw;line-height:1.5;margin-top:2vh;opacity:.95}
+
+#msg{cursor:pointer}
+#msgfull{position:fixed;inset:0;display:none;flex-direction:column;z-index:20;padding:7vh 8vw;backdrop-filter:blur(10px)}
+body.dia #msgfull{background:rgba(4,48,58,.94);color:#EAF6F6}
+body.tarde #msgfull{background:rgba(4,20,32,.96);color:#EAF6F6}
+body.noche #msgfull{background:rgba(5,0,18,.96);color:#F5F0FF}
+#msgfull.show{display:flex}
+#msgfull h2{font-size:2vw;text-transform:uppercase;letter-spacing:.28em;opacity:.7;font-weight:800;margin-bottom:3vh}
+#msgfull-text{font-size:3.1vw;line-height:1.55;font-weight:600;overflow-y:auto;white-space:pre-wrap}
+#msgfull-close{position:absolute;top:4vh;right:5vw;width:6.5vw;height:6.5vw;max-width:96px;max-height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:inherit;font-size:3vw;cursor:pointer;line-height:1}
+@keyframes shine{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+#dhikr{border-radius:24px;padding:1.8vh 1.6vw;margin-bottom:2vh;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.4);box-shadow:0 10px 28px rgba(0,0,0,.14);cursor:pointer;user-select:none;-webkit-user-select:none}
+body.dia #dhikr{background:rgba(255,255,255,.45)}
+body.tarde #dhikr{background:rgba(16,58,72,.55);border-color:rgba(140,220,215,.35)}
+body.noche #dhikr{background:rgba(45,1,64,.5);border-color:rgba(216,130,220,.35)}
+#dhikr-top{display:flex;justify-content:space-between;align-items:baseline;gap:1vw}
+#dhikr-label{font-size:1.3vw;text-transform:uppercase;letter-spacing:.24em;opacity:.68;font-weight:800}
+#dhikr-count{font-size:2.6vw;font-weight:800}
+body.tarde #dhikr-count,body.noche #dhikr-count{color:#E3B93E}
+body.dia #dhikr-count{color:#0B7A6E}
+#dhikr-ar{font-size:3vw;font-weight:700;line-height:1.35;text-align:right}
+#dhikr-tr{font-size:1.7vw;font-weight:650;opacity:.9}
+#dhikr-bar{height:1vh;border-radius:999px;background:rgba(128,128,128,.3);margin-top:1.2vh;overflow:hidden}
+#dhikr-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0B7A6E,#E3B93E);transition:width .25s ease}
+#dhikr-hint{font-size:1.35vw;opacity:.65;margin-top:.8vh;font-weight:600}
+
+#dhikr{cursor:default}
+#dhikr-goals{display:flex;gap:.6vw}
+#dhikr-goals button{font-size:1.7vw;font-weight:800;padding:.7vh 1.6vw;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+body.tarde #dhikr-goals button.sel,body.noche #dhikr-goals button.sel{background:#C9A227;color:#1A1405;border-color:#C9A227}
+body.dia #dhikr-goals button.sel{background:#0B7A6E;color:#fff;border-color:#0B7A6E}
+#dhikr-reproach{font-size:1.6vw;font-weight:700;color:#FFB4A2;margin-top:.8vh;display:none}
+body.dia #dhikr-reproach{color:#9A3412}
+#dhikr-done{margin-top:1.2vh;font-size:1.6vw;font-weight:800;padding:1vh 2.2vw;border-radius:999px;border:1.5px solid rgba(227,185,62,.75);cursor:pointer;background:rgba(227,185,62,.12);color:#E3B93E;backdrop-filter:blur(8px)}
+#dhikr-done:disabled{background:rgba(128,128,128,.15);border-color:rgba(128,128,128,.4);color:inherit;opacity:.7;cursor:default}
+
+#wxrow{cursor:pointer}
+#wxweek{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;padding:4vh 3.5vw;backdrop-filter:blur(18px)}
+body.dia #wxweek{background:rgba(220,245,240,.94)}
+body.tarde #wxweek{background:rgba(8,42,54,.95)}
+body.noche #wxweek{background:rgba(24,2,38,.95)}
+#wxweek.open{display:flex}
+#wxweek-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.5vh}
+#wxweek-title{font-size:3.4vw;font-weight:800}
+#wxweek-close{font-size:2.6vw;font-weight:800;width:5.5vw;height:5.5vw;max-width:72px;max-height:72px;border-radius:50%;border:1.5px solid rgba(227,185,62,.8);background:rgba(227,185,62,.12);color:#E3B93E;cursor:pointer}
+.wxcity{margin-bottom:2.6vh}
+.wxcity-name{font-size:2.4vw;font-weight:800;margin-bottom:1vh}
+body.tarde .wxcity-name,body.noche .wxcity-name{color:#E3B93E}
+body.dia .wxcity-name{color:#0B7A6E}
+.wxdays{display:flex;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);padding:1.8vh 0}
+.wxday{flex:1;text-align:center;position:relative;padding:.4vh .4vw}
+.wxday+.wxday::before{content:"";position:absolute;left:0;top:18%;height:64%;width:1px;background:rgba(255,255,255,.35)}
+body.dia .wxday+.wxday::before{background:rgba(11,122,110,.3)}
+body.dia .wxdays{background:rgba(255,255,255,.55);border-color:rgba(11,122,110,.25)}
+.wxday .d{font-size:1.5vw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.wxday .i{font-size:2.8vw;line-height:1.5}
+.wxday .t{font-size:1.9vw;font-weight:800}
+.wxday .t span{opacity:.6;font-weight:650}
+.wxday .r{font-size:1.4vw;opacity:.75;font-weight:650}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet"></head><body>
+<div class="orb" id="orb1"></div><div class="orb" id="orb2"></div>
+<div id="app">
+  <div id="prayers"></div>
+  <div id="main">
+    <div id="left">
+      <div id="wxrow">
+        <div class="chip" id="wx"><span id="wxtemp">--°</span><span id="wxdesc">Orihuela</span><span id="wxmm"></span></div>
+        <div class="chip" id="date"></div>
+      </div>
+      <div id="clock"><span id="clock-main">--:--</span><span id="clock-sec">--</span></div>
+      <div id="greetrow"><div id="greet"></div><div id="countdown"></div></div>
+      <div id="msg"></div>
+    </div>
+    <div id="right">
+      <div class="card" id="dua"><h2>Dhikr</h2><div id="dua-ar" dir="rtl" lang="ar"></div><div id="dua-es"></div></div>
+      <div class="card" id="calendar"><h2>Calendario</h2><ul id="callist"></ul></div>
+      <div class="card" id="reminders"><h2>Recordatorios</h2><ul id="remlist"></ul></div>
+    </div>
+  </div>
+</div>
+
+<div id="msgfull">
+  <button id="msgfull-close" aria-label="Cerrar">✕</button>
+  <h2>Correo importante</h2>
+  <div id="msgfull-text"></div>
+</div>
+
+<div id="wxweek">
+  <div id="wxweek-head"><div id="wxweek-title">El tiempo de la semana</div><button id="wxweek-close">✕</button></div>
+  <div id="wxweek-body"></div>
+</div>
+<div id="adhan">
+  <div class="pname" id="adhan-name"></div>
+  <div class="ar" dir="rtl" lang="ar">اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ</div>
+  <div class="tr">Allahumma rabba hadhihi-d-da'wati-t-tammah, wa-s-salati-l-qa'imah, ati Muhammadan al-wasilata wa-l-fadilah, wab'athhu maqaman mahmudan alladhi wa'adtah</div>
+  <div class="es">Oh Allah, Señor de esta llamada perfecta y de la oración establecida, concede a Muhammad la intercesión y la excelencia, y resucítalo en la posición alabada que le prometiste.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SERVER=null; // Versión pública de demostración: sin servidor privado
+const CITY={name:"Orihuela",lat:38.085,lon:-0.944};
+let lastMsg="";let lastDetalle="";
+const DUAS=[
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا","Oh Allah, te pido un conocimiento útil, un sustento bueno y una obra aceptada."],
+["رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","Señor nuestro, danos lo bueno en esta vida y lo bueno en la otra, y protégenos del castigo del Fuego."],
+["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","Oh Allah, ayúdame a recordarte, a agradecerte y a adorarte bien."],
+["يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ","Oh Tú que cambias los corazones, afirma mi corazón en Tu religión."],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ","Oh Allah, te pido perdón y bienestar en esta vida y en la otra."],
+["حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","Allah nos basta, y Él es el mejor protector."],
+["رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي","Señor mío, abre mi pecho y facilítame mi asunto."],
+["اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا","Oh Allah, nada es fácil excepto lo que Tú haces fácil."],
+["أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ","Pido perdón a Allah, el Inmenso, no hay dios sino Él, el Viviente, el Sustentador, y a Él me vuelvo."],
+["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","Oh Allah, bendice y da paz a nuestro profeta Muhammad."],
+["لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","No hay dios sino Tú, gloria a Ti; ciertamente fui de los injustos."],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ","Oh Allah, busco refugio en Ti de la preocupación y la tristeza."],
+["رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ","Señor nuestro, perdóname a mí, a mis padres y a los creyentes el día en que se establezca la cuenta."],
+["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","Gloria a Allah y alabanza a Él."],
+["سُبْحَانَ اللَّهِ الْعَظِيمِ","Gloria a Allah, el Inmenso."],
+["لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ","No hay dios sino Allah, Único, sin asociado."],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ","Oh Allah, te pido el Paraíso y busco refugio en Ti del Fuego."],
+["رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا","Acepto a Allah como Señor, el Islam como religión y a Muhammad como profeta."],
+["اللَّهُمَّ بَارِكْ لِي فِي رِزْقِي","Oh Allah, bendice mi sustento."],
+["يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ","Oh Viviente, oh Sustentador, por Tu misericordia busco ayuda."],
+["اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ","Oh Allah, perdóname todos mis pecados."],
+["حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ","Allah me basta; no hay dios sino Él, en Él confío."],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكَسَلِ وَالْهَرَمِ","Oh Allah, busco refugio en Ti de la pereza y la decrepitud."],
+["اللَّهُمَّ ارْزُقْنِي حُسْنَ الْخَاتِمَةِ","Oh Allah, concédeme un buen final."]
+];
+function theme(){
+  const h=new Date().getHours();
+  document.body.className=h>=7&&h<16?"dia":h>=16&&h<21?"tarde":"noche";
+}
+let duaIdx=-1;
+function dua(){
+  const i=Math.floor(Date.now()/(15*60*1000))%DUAS.length;
+  if(i===duaIdx)return;
+  duaIdx=i;
+  const ar=$("dua-ar"),es=$("dua-es");
+  ar.style.opacity=0;es.style.opacity=0;
+  setTimeout(()=>{
+    ar.textContent=DUAS[i][0];
+    es.textContent=DUAS[i][1];
+    ar.style.opacity=1;es.style.opacity=.92;
+  },450);
+}
+function tick(){
+  const d=new Date(),h=d.getHours();
+  theme();
+  $("greet").textContent=(h<7?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+", Amed";
+  $("clock-main").textContent=String(h).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  $("clock-sec").textContent=String(d.getSeconds()).padStart(2,"0");
+  $("date").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  markNextPrayer();
+  checkAdhan();
+}
+const WMO={0:"Despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna",53:"Llovizna",55:"Llovizna",61:"Lluvia débil",63:"Lluvia",65:"Lluvia fuerte",71:"Nieve débil",73:"Nieve",75:"Nieve fuerte",80:"Chubascos",81:"Chubascos",82:"Chubascos fuertes",95:"Tormenta",96:"Tormenta con granizo",99:"Tormenta con granizo"};
+async function weather(){
+  try{
+    const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+CITY.lat+"&longitude="+CITY.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid&forecast_days=1");
+    const j=await r.json();
+    $("wxtemp").textContent=Math.round(j.current.temperature_2m)+"°";
+    $("wxdesc").textContent=CITY.name+" · "+(WMO[j.current.weather_code]||"");
+    $("wxmm").textContent="máx "+Math.round(j.daily.temperature_2m_max[0])+"° · mín "+Math.round(j.daily.temperature_2m_min[0])+"°";
+  }catch(e){}
+}
+const PRAY=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+let prayTimes={};
+async function prayers(){
+  try{
+    const d=new Date(),ds=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+    const r=await fetch("https://api.aladhan.com/v1/timingsByCity/"+ds+"?city="+CITY.name+"&country=Spain&method=3");
+    const j=await r.json();prayTimes=j.data.timings;
+    $("prayers").innerHTML=PRAY.map(p=>'<div class="prayer" data-p="'+p+'"><div class="n">'+p+'</div><div class="t">'+(prayTimes[p]||"--:--").slice(0,5)+'</div><div class="dot"></div></div>').join("");
+    markNextPrayer();
+  }catch(e){}
+}
+function prayerMins(p){
+  const t=(prayTimes[p]||"").slice(0,5).split(":");
+  return t.length===2?+t[0]*60+ +t[1]:null;
+}
+function markNextPrayer(){
+  if(!prayTimes.Fajr)return;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes();let next=null,nextMins=null;
+  for(const p of PRAY){const pm=prayerMins(p);if(pm!==null&&pm>mins){next=p;nextMins=pm;break;}}
+  if(!next){next="Fajr";nextMins=prayerMins("Fajr")+1440;}
+  document.querySelectorAll(".prayer").forEach(el=>el.classList.toggle("next",el.dataset.p===next));
+  const falta=nextMins-mins;
+  const txt=falta>=60?Math.floor(falta/60)+" h "+(falta%60)+" min":falta+" min";
+  $("countdown").textContent="🕌 "+next+" en "+txt;
+}
+function checkAdhan(){
+  if(!prayTimes.Fajr)return;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  let show=null;
+  for(const p of PRAY){
+    const pm=prayerMins(p);
+    if(pm!==null&&mins>=pm&&mins<pm+5)show=p;
+  }
+  const el=$("adhan");
+  if(show){$("adhan-name").textContent=show;el.classList.add("show");}
+  else el.classList.remove("show");
+}
+function rems(){try{return JSON.parse(localStorage.getItem("mandy-rems")||"[]")}catch(e){return[]}}
+let serverRems=[];
+function drawRems(){
+  const all=serverRems.map(r=>({t:r,server:true})).concat(rems().map(r=>({t:r,server:false})));
+  $("remlist").innerHTML=all.length?all.map((r,i)=>"<li><span>"+String(r.t).replace(/</g,"&lt;")+"</span>"+(r.server?"":'<button data-i="'+(i-serverRems.length)+'">✕</button>')+"</li>").join(""):'<li><span class="empty">Sin recordatorios</span></li>';
+  document.querySelectorAll("#remlist button").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=rems();l.splice(+b.dataset.i,1);localStorage.setItem("mandy-rems",JSON.stringify(l));drawRems();});
+}
+$("reminders").onclick=()=>{const t=prompt("Nuevo recordatorio:");if(t){const l=rems();l.push(t);localStorage.setItem("mandy-rems",JSON.stringify(l));drawRems();}};
+async function pollRems(){ /* Demo pública: sin servidor privado */ }
+async function pollMsg(){ /* Demo pública: sin servidor privado */ }
+let calEvents=[];
+function drawCal(){
+  const el=$("callist");
+  if(!calEvents.length){el.innerHTML='<li><span class="empty">Sin eventos próximos</span></li>';return;}
+  el.innerHTML=calEvents.slice(0,4).map(e=>{
+    const d=new Date(e.inicio);
+    const hoy=new Date();const manana=new Date(Date.now()+864e5);
+    let cuando;
+    if(e.todoElDia){
+      cuando=d.toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+    }else if(d.toDateString()===hoy.toDateString()){
+      cuando="Hoy "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+    }else if(d.toDateString()===manana.toDateString()){
+      cuando="Mañana "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+    }else{
+      cuando=d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+    }
+    return "<li><span>"+String(e.titulo).replace(/</g,"&lt;")+'</span><span class="when">'+cuando+"</span></li>";
+  }).join("");
+}
+async function pollCal(){ /* Demo pública: sin servidor privado */ }
+
+$("msg").onclick=()=>{
+  $("msgfull-text").textContent=lastDetalle||lastMsg;
+  $("msgfull").classList.add("show");
+};
+$("msgfull-close").onclick=e=>{
+  e.stopPropagation();
+  $("msgfull").classList.remove("show");
+};
+
+
+const WX_CITIES=[["Orihuela",38.09,-0.94],["Alicante",38.35,-0.48],["Murcia",37.99,-1.13]];
+const WX_ICON=c=>c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c===45||c===48?"🌫️":c>=51&&c<=57?"🌦️":c>=61&&c<=67?"🌧️":c>=71&&c<=77?"❄️":c>=80&&c<=82?"🌦️":c>=95?"⛈️":"☁️";
+let wxWeekHtml="";
+async function wxWeekLoad(){
+  const dias=["dom","lun","mar","mié","jue","vie","sáb"];
+  let html="";
+  for(const [name,lat,lon] of WX_CITIES){
+    try{
+      const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=7");
+      const j=await r.json();
+      html+='<div class="wxcity"><div class="wxcity-name">'+name+'</div><div class="wxdays">';
+      j.daily.time.forEach((t,i)=>{
+        const d=new Date(t+"T12:00:00");
+        html+='<div class="wxday"><div class="d">'+(i===0?"hoy":dias[d.getDay()])+'</div><div class="i">'+WX_ICON(j.daily.weather_code[i])+'</div><div class="t">'+Math.round(j.daily.temperature_2m_max[i])+'° <span>'+Math.round(j.daily.temperature_2m_min[i])+'°</span></div><div class="r">💧'+(j.daily.precipitation_probability_max[i]??0)+'%</div></div>';
+      });
+      html+='</div></div>';
+    }catch(e){
+      html+='<div class="wxcity"><div class="wxcity-name">'+name+'</div><div style="font-size:1.8vw">Sin datos ahora mismo</div></div>';
+    }
+  }
+  wxWeekHtml=html;
+}
+function wxWeek(){
+  $("wxweek-body").innerHTML=wxWeekHtml||'<div style="font-size:2vw;font-weight:700">Cargando previsión…</div>';
+  $("wxweek").classList.add("open");
+  if(!wxWeekHtml)wxWeekLoad().then(()=>{if($("wxweek").classList.contains("open"))$("wxweek-body").innerHTML=wxWeekHtml;});
+}
+$("wxrow").onclick=wxWeek;
+$("wxweek-close").onclick=()=>$("wxweek").classList.remove("open");
+$("wxweek").onclick=e=>{if(e.target.id==="wxweek")$("wxweek").classList.remove("open");};
+wxWeekLoad();
+setInterval(wxWeekLoad,30*60*1000);
+const DRIFT=[[0,0],[6,-4],[-5,5],[4,6],[-6,-5],[0,7],[7,2],[-4,-6]];
+let driftI=0;
+function drift(){
+  driftI=(driftI+1)%DRIFT.length;
+  $("app").style.transform="translate("+DRIFT[driftI][0]+"px,"+DRIFT[driftI][1]+"px)";
+}
+tick();dua();weather();prayers();drawRems();drawCal();pollRems();pollMsg();pollCal();
+setInterval(drift,60*1000);
+setInterval(tick,1000);
+setInterval(dua,60*1000);
+setInterval(weather,30*60*1000);
+setInterval(prayers,6*60*60*1000);
+setInterval(()=>{pollRems();pollMsg();pollCal();},20000);
+</script></body></html>
